@@ -42,10 +42,10 @@ resource "aws_iam_user" "api" {
 }
 
 resource "aws_iam_user_policy" "api" {
-  name   = "s3-presign"
-  user   = aws_iam_user.api.name
+  name = "s3-presign"
+  user = aws_iam_user.api.name
   policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
       Action   = ["s3:PutObject", "s3:GetObject"]
@@ -78,9 +78,9 @@ data "archive_file" "lambda" {
 }
 
 resource "aws_iam_role" "lambda" {
-  name               = "photogallery-lambda-${local.suffix}"
+  name = "photogallery-lambda-${local.suffix}"
   assume_role_policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
@@ -95,10 +95,10 @@ resource "aws_iam_role_policy_attachment" "lambda_logs" {
 }
 
 resource "aws_iam_role_policy" "lambda" {
-  name   = "read-uploads-and-secret"
-  role   = aws_iam_role.lambda.id
+  name = "read-uploads-and-secret"
+  role = aws_iam_role.lambda.id
   policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["s3:GetObject"], Resource = "${aws_s3_bucket.uploads.arn}/*" },
       { Effect = "Allow", Action = ["secretsmanager:GetSecretValue"], Resource = aws_secretsmanager_secret.callback.arn },

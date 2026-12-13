@@ -52,11 +52,6 @@ jobs:
         with:
           terraform_version: 1.9.8
           terraform_wrapper: false
-      - name: Show OIDC token claims (debug, no secrets)
-        run: |
-          T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          P=$(echo "$T" | cut -d. -f2 | tr '_-' '/+'); while [ $(( ${#P} % 4 )) -ne 0 ]; do P="$P="; done
-          echo "$P" | base64 -d | jq '{sub, aud, iss, repository, job_workflow_ref}'
       - name: AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
