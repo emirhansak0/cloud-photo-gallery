@@ -183,6 +183,13 @@ resource "azurerm_role_assignment" "api_kv_reader" {
   principal_id         = azurerm_windows_function_app.api.identity[0].principal_id
 }
 
+# The project owner may read secret metadata in the portal (for the demo); values stay in the vault.
+resource "azurerm_role_assignment" "owner_kv_reader" {
+  scope                = azurerm_key_vault.kv.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = var.owner_object_id
+}
+
 # The pipeline uploads the built front end into the $web container with its Entra identity.
 resource "azurerm_role_assignment" "ci_web_blob" {
   scope                = azurerm_storage_account.web.id

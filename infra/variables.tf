@@ -27,3 +27,9 @@ variable "aws_region" {
   type        = string
   default     = "eu-north-1"
 }
+
+variable "owner_object_id" {
+  description = "Entra object ID of the project owner, allowed to view Key Vault secret names in the portal."
+  type        = string
+  default     = "7975001c-aa4d-44ab-a456-a56aad1c69e8"
+}
