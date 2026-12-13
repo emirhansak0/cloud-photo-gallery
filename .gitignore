@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.zip
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+.env
+app/frontend/config.js
