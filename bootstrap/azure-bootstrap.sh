@@ -43,11 +43,12 @@ az role assignment create --assignee-object-id "$SPOID" --assignee-principal-typ
 az role assignment create --assignee-object-id "$SPOID" --assignee-principal-type ServicePrincipal \
   --role "Storage Blob Data Contributor" \
   --scope "$(az storage account show -n "$SA" -g rg-photogallery-tfstate --query id -o tsv)" -o none
-# Microsoft Graph Application.ReadWrite.All, so Terraform can manage the Entra app registration
-az ad app permission add --id "$APPID" --api 00000003-0000-0000-c000-000000000000 \
-  --api-permissions 1bfefb4e-e0b5-418b-a88f-73c46d2cc8e9=Role -o none
-sleep 20
-az ad app permission admin-consent --id "$APPID" || { sleep 30; az ad app permission admin-consent --id "$APPID"; }
+# Microsoft Graph Application.ReadWrite.All, so Terraform can manage the Entra app registration.
+# (Granted as an app role assignment through Microsoft Graph; "az ad app permission admin-consent"
+#  does not work from Cloud Shell's managed identity.)
+GRAPH_SP=$(az ad sp show --id 00000003-0000-0000-c000-000000000000 --query id -o tsv)
+az rest --method post --url "https://graph.microsoft.com/v1.0/servicePrincipals/$GRAPH_SP/appRoleAssignedTo" \
+  --body "{\"principalId\":\"$SPOID\",\"resourceId\":\"$GRAPH_SP\",\"appRoleId\":\"1bfefb4e-e0b5-418b-a88f-73c46d2cc8e9\"}" -o none
 
 echo
 echo "AZURE_CLIENT_ID=$APPID"

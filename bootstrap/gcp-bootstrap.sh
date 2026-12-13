@@ -3,13 +3,17 @@
 #   usage: bash gcp-bootstrap.sh <github-owner>/<repo>
 set -euo pipefail
 REPO="$1"
-PROJECT="photogallery-$(openssl rand -hex 3)"
+PROJECT="${PROJECT:-photogallery-$(openssl rand -hex 3)}"   # re-run: PROJECT=<id> bash gcp-bootstrap.sh ...
 
 echo "== 1. Project + billing (free trial billing account)"
-gcloud projects create "$PROJECT" --name="Cloud Photo Gallery"
-BILLING=$(gcloud billing accounts list --filter=open=true --format='value(name)' | head -1)
-gcloud billing projects link "$PROJECT" --billing-account="$BILLING"
+gcloud projects describe "$PROJECT" >/dev/null 2>&1 || gcloud projects create "$PROJECT" --name="Cloud Photo Gallery"
 gcloud config set project "$PROJECT"
+gcloud services enable cloudbilling.googleapis.com
+BILLING=$(gcloud billing accounts list --format='value(ACCOUNT_ID)' --filter='OPEN=True' | head -1)
+[ -n "$BILLING" ] || BILLING=$(gcloud billing accounts list --format='value(name)' | head -1)
+BILLING=${BILLING#billingAccounts/}
+echo "billing account: $BILLING"
+gcloud billing projects link "$PROJECT" --billing-account="$BILLING"
 
 echo "== 2. APIs used by the project"
 gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com \
