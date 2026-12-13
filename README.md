@@ -8,7 +8,7 @@ in a grid. Every upload goes straight to a **private Amazon S3 bucket**; the upl
 and reports them back to the **Azure Functions API**, which stores them in **Azure Cosmos DB**. Everything is created with
 **Terraform** and deployed by **GitHub Actions** using **OIDC** (no stored cloud credentials).
 
-- **Live app:** REPLACE_WEB_URL
+- **Live app:** https://stphotowebksop7v.z1.web.core.windows.net/ (API: https://func-photogal-ksop7v.azurewebsites.net/api/health)
 - **Demo video:** REPLACE_VIDEO_LINK
 
 ## Architecture

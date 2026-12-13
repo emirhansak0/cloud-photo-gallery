@@ -9,7 +9,12 @@ export const photos = cosmos.database(process.env.COSMOS_DATABASE).container(pro
 
 // AWS credentials come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (Key Vault references).
 // That IAM user may only put/get objects under uploads/ in the uploads bucket.
-const s3 = new S3Client({ region: process.env.UPLOADS_BUCKET_REGION });
+// WHEN_REQUIRED: do not bake a checksum of an empty body into browser upload URLs.
+const s3 = new S3Client({
+  region: process.env.UPLOADS_BUCKET_REGION,
+  requestChecksumCalculation: "WHEN_REQUIRED",
+  responseChecksumValidation: "WHEN_REQUIRED",
+});
 const bucket = process.env.UPLOADS_BUCKET;
 
 export function uploadUrl(key, contentType) {
