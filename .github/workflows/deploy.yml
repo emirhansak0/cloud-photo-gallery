@@ -1,0 +1,108 @@
+name: Deploy (main)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # OIDC token for Azure and AWS
+  contents: read
+
+concurrency:
+  group: terraform-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: f12ebd81-f8b8-4f33-b98f-8621a6324324
+  ARM_TENANT_ID: 7400eeab-0748-47db-9458-eb0a48f570a9
+  ARM_SUBSCRIPTION_ID: 365bafd2-85a6-48f1-9c9c-ce305f883c5a
+  ARM_USE_OIDC: "true"
+  AWS_ROLE_ARN: arn:aws:iam::951631112924:role/gh-actions-cloud-photo-gallery
+  AWS_REGION: eu-north-1
+  GA_MEASUREMENT_ID: G-KE8TKEBGE8
+
+jobs:
+  deploy:
+    name: Terraform apply + deploy app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.ARM_CLIENT_ID }}
+          tenant-id: ${{ env.ARM_TENANT_ID }}
+          subscription-id: ${{ env.ARM_SUBSCRIPTION_ID }}
+      - name: AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: terraform apply
+        working-directory: infra
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve -lock-timeout=5m
+          terraform output -json > ../tf-outputs.json
+
+      - name: Read outputs
+        id: tf
+        run: |
+          for k in resource_group function_app_name web_storage_account web_url api_url entra_client_id entra_tenant_id api_scope; do
+            echo "$k=$(jq -r ".$k.value" tf-outputs.json)" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Deploy API to Azure Functions
+        working-directory: app/api
+        run: |
+          npm ci --omit=dev
+          zip -qr ../../api.zip . -x '*.test.*'
+          az functionapp deployment source config-zip \
+            -g "${{ steps.tf.outputs.resource_group }}" \
+            -n "${{ steps.tf.outputs.function_app_name }}" \
+            --src ../../api.zip
+
+      - name: Build and upload front end
+        working-directory: app/frontend
+        run: |
+          npm ci
+          npm run build
+          cat > dist/config.js <<EOF
+          window.APP_CONFIG = {
+            apiUrl: "${{ steps.tf.outputs.api_url }}",
+            clientId: "${{ steps.tf.outputs.entra_client_id }}",
+            tenantId: "${{ steps.tf.outputs.entra_tenant_id }}",
+            apiScope: "${{ steps.tf.outputs.api_scope }}",
+            gaMeasurementId: "${{ env.GA_MEASUREMENT_ID }}"
+          };
+          EOF
+          # retry: a new RBAC role assignment can take a minute to apply
+          for i in 1 2 3 4 5 6; do
+            az storage blob upload-batch --auth-mode login --overwrite \
+              --account-name "${{ steps.tf.outputs.web_storage_account }}" \
+              --destination '$web' --source dist && break
+            echo "upload failed, retrying in 30s"; sleep 30
+          done
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "${{ steps.tf.outputs.api_url }}/api/health"; then echo; break; fi
+            sleep 15
+          done
+          curl -fsS -o /dev/null "${{ steps.tf.outputs.web_url }}"
+          {
+            echo "### Deployed"
+            echo "- Web: ${{ steps.tf.outputs.web_url }}"
+            echo "- API: ${{ steps.tf.outputs.api_url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
