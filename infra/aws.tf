@@ -147,3 +147,20 @@ resource "aws_s3_bucket_notification" "uploads" {
   }
   depends_on = [aws_lambda_permission.s3]
 }
+
+# ---------- Cost guard: monthly budget alert (in addition to the account's USD 20 spending limit)
+resource "aws_budgets_budget" "monthly" {
+  name         = "photogallery-5usd"
+  budget_type  = "COST"
+  limit_amount = "5"
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = ["emirsak321@gmail.com"]
+  }
+}

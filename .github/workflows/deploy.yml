@@ -18,7 +18,7 @@ env:
   ARM_TENANT_ID: 7400eeab-0748-47db-9458-eb0a48f570a9
   ARM_SUBSCRIPTION_ID: 365bafd2-85a6-48f1-9c9c-ce305f883c5a
   ARM_USE_OIDC: "true"
-  AWS_ROLE_ARN: arn:aws:iam::951631112924:role/gh-actions-cloud-photo-gallery
+  AWS_ROLE_ARN: arn:aws:iam::572498499209:role/gh-actions-cloud-photo-gallery
   AWS_REGION: eu-north-1
   GA_MEASUREMENT_ID: G-KE8TKEBGE8
 

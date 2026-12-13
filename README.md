@@ -122,7 +122,7 @@ Cosmos keys) and never written to the repo. Terraform state is remote and access
 | Azure: `gh-actions-cloud-photo-gallery` app registration, federated credentials, Owner role, Graph `Application.ReadWrite.All` consent | This is the identity Terraform itself runs as; it cannot create itself |
 | Azure: resource provider registration | One-time subscription setting; lets CI run with `resource_provider_registrations = "none"` |
 | AWS: GitHub OIDC identity provider + `gh-actions-cloud-photo-gallery` role | Same chicken-and-egg reason as above |
-| AWS: account plan settings (paid plan with a USD 20 monthly spending limit, cost controls, advanced features for IAM OIDC) | Account-level settings in the AWS Settings console, not resources |
+| AWS: account plan settings (paid plan with a USD 20 monthly spending limit and cost controls, set before building; advanced features for IAM OIDC) | Account-level settings in the AWS Settings console, not resources. The USD 5 AWS budget alert itself is in Terraform (`aws_budgets_budget`) |
 | Google Analytics 4 property + web stream | GA4 is not an Azure/AWS resource; created in the GA console |
 
 All of these are scripted in `bootstrap/` so they are reproducible.
