@@ -1,0 +1,28 @@
+:root { --bg:#f5f7fb; --card:#fff; --ink:#1d2433; --muted:#5d6b82; --accent:#2f5bea; --ok:#1f9d55; --warn:#c77700; --line:#e3e8f1; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+header { display:flex; justify-content:space-between; align-items:center; padding:16px 28px; background:var(--card); border-bottom:1px solid var(--line); }
+.brand { display:flex; gap:12px; align-items:center; }
+.logo { font-size:30px; color:var(--accent); }
+h1 { margin:0; font-size:20px; } h2 { margin:0 0 10px; font-size:17px; }
+.sub { margin:2px 0 0; color:var(--muted); font-size:13px; }
+#account { display:flex; gap:10px; align-items:center; color:var(--muted); }
+main { max-width:1100px; margin:24px auto; padding:0 20px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; }
+input[type=text] { flex:1; min-width:180px; padding:9px 11px; border:1px solid var(--line); border-radius:7px; font:inherit; }
+button { font:inherit; border-radius:7px; padding:9px 16px; cursor:pointer; border:1px solid var(--accent); }
+.primary { background:var(--accent); color:#fff; } .ghost { background:transparent; color:var(--accent); }
+.status { margin:10px 0 0; color:var(--muted); min-height:1.2em; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; margin:8px 0 12px; }
+.pill { background:var(--line); border-radius:20px; padding:1px 9px; font-size:13px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:16px; }
+.photo { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.photo .img { height:170px; background:#e9edf5 center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; }
+.photo .body { padding:12px; font-size:13px; }
+.photo .title { font-weight:600; font-size:14px; margin-bottom:4px; }
+.photo .meta { color:var(--muted); }
+.badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; color:#fff; margin-bottom:6px; }
+.badge.processed { background:var(--ok); } .badge.uploading { background:var(--warn); }
+.photo .del { margin-top:8px; padding:4px 10px; font-size:12px; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:24px; }
