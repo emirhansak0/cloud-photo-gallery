@@ -10,6 +10,12 @@ variable "azure_location" {
   default     = "germanywestcentral"
 }
 
+variable "function_location" {
+  description = "Azure region for the Function App (Consumption plan quota for students is 0 in germanywestcentral)."
+  type        = string
+  default     = "belgiumcentral"
+}
+
 variable "cosmos_location" {
   description = "Azure region for Cosmos DB (kept separate in case a region has no capacity)."
   type        = string

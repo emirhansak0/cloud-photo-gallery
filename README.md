@@ -129,7 +129,7 @@ All of these are scripted in `bootstrap/` so they are reproducible.
 
 ## Cost
 
-Region choices: Azure `germanywestcentral` (allowed by the Azure for Students policy), AWS `eu-north-1` (Stockholm).
+Region choices: Azure `germanywestcentral` (allowed by the Azure for Students policy; the Function App runs in `belgiumcentral` because the student subscription has no Consumption-plan quota in germanywestcentral), AWS `eu-north-1` (Stockholm).
 
 | Service | Pricing model | Expected cost for this project |
 |---|---|---|
