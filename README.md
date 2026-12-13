@@ -9,7 +9,7 @@ and reports them back to the **Azure Functions API**, which stores them in **Azu
 **Terraform** and deployed by **GitHub Actions** using **OIDC** (no stored cloud credentials).
 
 - **Live app:** https://stphotowebksop7v.z1.web.core.windows.net/ (API: https://func-photogal-ksop7v.azurewebsites.net/api/health)
-- **Demo video:** REPLACE_VIDEO_LINK
+- **Demo video:** https://youtu.be/qSwcOvSqcaw
 
 ![Running app: photo uploaded to S3, processed by AWS Lambda, stored in Cosmos DB](docs/app-screenshot.jpg)
 
