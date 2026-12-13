@@ -11,6 +11,8 @@ and reports them back to the **Azure Functions API**, which stores them in **Azu
 - **Live app:** https://stphotowebksop7v.z1.web.core.windows.net/ (API: https://func-photogal-ksop7v.azurewebsites.net/api/health)
 - **Demo video:** REPLACE_VIDEO_LINK
 
+![Running app: photo uploaded to S3, processed by AWS Lambda, stored in Cosmos DB](docs/app-screenshot.jpg)
+
 ## Architecture
 
 ```mermaid
@@ -144,7 +146,21 @@ Region choices: Azure `germanywestcentral` (allowed by the Azure for Students po
 
 No always-on resources: no VMs, NAT gateways or Kubernetes. Everything scales to zero.
 
-**Actual cost screenshots:** REPLACE_COST_SCREENSHOTS
+**Actual cost (13 December 2026, after deployment and testing):**
+
+| Azure for Students credit (USD 99 of 100 left, December cost USD 0.00) | AWS credits (USD 0.00 used of 120) |
+|---|---|
+| ![Azure cost](docs/cost-azure.jpg) | ![AWS credits](docs/cost-aws.jpg) |
+
+The project itself costs a few cents; the USD 1 already used from the Azure credit is mostly an earlier course homework (two VMs) on the same subscription.
+
+## How to test it
+
+1. Open the live app and choose **Sign in with Microsoft** (Entra ID).
+2. Pick a JPEG/PNG/GIF/WebP file and press **Upload** — the card appears as `uploading`.
+3. Within a few seconds the S3 event triggers the Lambda, which calls back the API: the card turns
+   `processed` and shows the format, size and `by aws-lambda:eu-north-1`.
+4. In GA4 → Reports → Realtime the `login` and `upload_photo` events appear.
 
 ## Contribution
 
